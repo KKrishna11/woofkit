@@ -1,6 +1,6 @@
 # Woofkit
 
-Dog stickers and memes, collected by mood. 3,216 of them. Search, copy one, send it, or take a whole mood as a WhatsApp sticker pack.
+Dog stickers and memes, collected by mood. 3,214 of them. Search, copy one, send it, or take a whole mood as a WhatsApp sticker pack.
 
 Live: **https://kkrishna11.github.io/woofkit/**
 
@@ -22,9 +22,9 @@ Every item was checked on its own, not by query, and then looked at.
 
 `scripts/verify-dogs.mjs` re-checks each survivor against the title GIPHY serves for that exact gif.
 
-Then every mood grid was rendered as a numbered contact sheet and looked at tile by tile, 23 sheets this pass, drawn on a middle frame so an animation is not mistaken for a blank. That removed 533: cats and other animals the title had mislabelled, frames with no dog in them, text cards and graphics, rooms, streets and beaches with nobody in them. `drops.json` records every one of the 555 drops from both passes with its id, title and reason, so nothing disappears silently.
+Then every mood grid was rendered as a numbered contact sheet and looked at tile by tile, 23 sheets this pass, drawn on a middle frame so an animation is not mistaken for a blank. That removed 535: cats and other animals the title had mislabelled, frames with no dog in them, text cards and graphics, rooms, streets and beaches with nobody in them. `drops.json` records every one of the 557 drops from both passes with its id, title and reason, so nothing disappears silently.
 
-Per mood: Happy 499, Funny 378, Cute 356, Memes 335, Reactions 222, Sleepy 219, Confused 200, Angry 199, Travel 151, Food 126, Goals 101, Love 95, Sad 89, Hype 84, Jokes 83, Money 79.
+Per mood: Happy 499, Funny 378, Cute 356, Memes 335, Reactions 222, Sleepy 219, Confused 200, Angry 199, Travel 151, Food 124, Goals 101, Love 95, Sad 89, Hype 84, Jokes 83, Money 79.
 
 A thin mood stays thin. Where a query family ran dry the count above is what survived, not a padded number.
 

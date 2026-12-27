@@ -3328,5 +3328,17 @@
 "t": "Puppy Dogs",
 "why": "a street, no dog",
 "pass": 2
+},
+{
+"id": "ZaamjatOVjClqRaDmt",
+"t": "Sad Dog Food",
+"why": "a bowl of kibble, no dog in the frame",
+"pass": 2
+},
+{
+"id": "HNdFSceUWYyARgKzbK",
+"t": "French Fry Dog",
+"why": "a person holding fries, no dog in the frame",
+"pass": 2
 }
 ]
