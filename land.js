@@ -73,6 +73,7 @@
       return `<a class="mood" href="app.html?c=${encodeURIComponent(c.id)}">
         <div class="thumbs">${cells}</div>
         <span class="nm">${esc(c.name)}<span class="ct">${nf(c.count)}</span></span>
+        ${c.tag ? `<span class="tgchip">${esc(c.tag)}</span>` : ''}
       </a>`;
     }).join('');
     const nc = (m.collections || []).length;

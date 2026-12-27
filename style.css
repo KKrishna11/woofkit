@@ -345,3 +345,7 @@ body.has-tray .app-foot{padding-bottom:80px}
 .giphy-mark.sm{padding:4px 7px;font-size:10px}
 .giphy-mark.sm b{font-size:10.5px}
 @media(max-width:520px){.giphy-mark span{display:none}.giphy-mark{padding:4px 6px}}
+
+/* sourced tags: classic = a named meme animal in the title, new = added in the 27 Dec harvest */
+.pill.tg{background:var(--butter);border-color:#E6BC59;color:#5A3D00;font-weight:700}
+.mood .tgchip{display:inline-block;margin:7px 3px 0;padding:3px 9px;border-radius:100px;background:var(--butter);color:#5A3D00;font-size:10.5px;font-weight:700;letter-spacing:.01em}

@@ -133,7 +133,8 @@
     $('#pvTitle').textContent = it.t;
     const mood = S.collections.find((c) => c.id === it.c);
     $('#pvSub').textContent = `${mood ? mood.name : 'Dog'} · tap copy, then paste anywhere`;
-    $('#pvTags').innerHTML = (it.tags || []).slice(0, 6).map((t) => `<span class="pill">${esc(t)}</span>`).join('');
+    const tg = (it.tg || []).map((t) => `<span class="pill tg">${t === 'new' ? 'New \u00b7 27 Dec' : t.charAt(0).toUpperCase() + t.slice(1)}</span>`).join('');
+    $('#pvTags').innerHTML = tg + (it.tags || []).slice(0, 4).map((t) => `<span class="pill">${esc(t)}</span>`).join('');
     const credit = safeUrl(it.u);
     const who = it.by && it.by !== 'GIPHY' ? esc(it.by) : '';
     $('#pvCredit').innerHTML = credit
