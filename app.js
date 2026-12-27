@@ -1,5 +1,6 @@
 (() => {
   const { $, $$, meta, loadPage, loadAll, toast, copyItem, downloadItem, shareItem, buildPack, state, picks, PER_PACK, esc, safeUrl, still } = MK;
+  const { tidy } = MK;
   const S = { filter: 'all', q: '', current: null, collections: [], total: 0, loadingAll: false, packs: null };
   const MAX_Q_CHARS = 64, MAX_Q_WORDS = 8;
   function cleanQuery(raw) {
@@ -54,7 +55,7 @@
 
   /* one tile = tap to open (copy is the first action there) + a + to pocket it */
   const tile = (it) => `<div class="tilew">
-      <button class="tile-btn" data-id="${it.id}" aria-label="${esc(it.t)}">
+      <button class="tile-btn" data-id="${it.id}" aria-label="${esc(tidy(it.t, it.c))}">
         <img src="${esc(still(it))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       </button>
       <button class="add" data-add="${it.id}" aria-label="Add to my pack" aria-pressed="false" title="Add to my pack">+</button>
@@ -129,9 +130,9 @@
     if (!it) return;
     S.current = it;
     const img = $('#pvImg');
-    img.src = it.s || it.f; img.alt = it.t; img.referrerPolicy = 'no-referrer';
-    $('#pvTitle').textContent = it.t;
+    img.src = it.s || it.f; img.alt = tidy(it.t, it.c); img.referrerPolicy = 'no-referrer';
     const mood = S.collections.find((c) => c.id === it.c);
+    $('#pvTitle').textContent = tidy(it.t, mood ? mood.name : 'Sticker');
     $('#pvSub').textContent = `${mood ? mood.name : 'Dog'} · tap copy, then paste anywhere`;
     const tg = (it.tg || []).map((t) => `<span class="pill tg">${t === 'new' ? 'New \u00b7 27 Dec' : t.charAt(0).toUpperCase() + t.slice(1)}</span>`).join('');
     $('#pvTags').innerHTML = tg + (it.tags || []).slice(0, 4).map((t) => `<span class="pill">${esc(t)}</span>`).join('');
@@ -139,6 +140,7 @@
     const who = it.by && it.by !== 'GIPHY' ? esc(it.by) : '';
     $('#pvCredit').innerHTML = credit
       ? `GIPHY${who ? ' · by ' + who : ''} — <a href="${esc(credit)}" target="_blank" rel="noopener noreferrer">see the original</a>`
+        + `<span class="rawt">GIPHY title: ${esc(MK.dec(it.t))}</span>`
       : `GIPHY${who ? ' · by ' + who : ''}`;
     $('#pvMood').textContent = `More ${mood ? mood.name.toLowerCase() : ''} dogs →`;
     $('#pvMood').href = `?c=${it.c}`;
@@ -184,7 +186,7 @@
   function renderMine() {
     const mine = picks.list();
     $('#mineN').textContent = mine.length ? `${mine.length} picked` : 'empty';
-    $('#mineRow').innerHTML = mine.map((it) => `<button class="mine-thumb" data-unpick="${it.id}" aria-label="Remove ${esc(it.t)}">
+    $('#mineRow').innerHTML = mine.map((it) => `<button class="mine-thumb" data-unpick="${it.id}" aria-label="Remove ${esc(tidy(it.t, it.c))}">
         <img src="${esc(still(it))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>✕</span></button>`).join('');
     $('#mineGo').disabled = mine.length === 0;
     $('#mineGo').textContent = mine.length === 0 ? 'Build my pack' : `Build my pack (${mine.length})`;

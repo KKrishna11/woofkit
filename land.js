@@ -1,5 +1,5 @@
 (() => {
-  const { $, $$, meta, loadPage, esc, safeUrl, still } = MK;
+  const { $, $$, meta, loadPage, esc, safeUrl, still, tidy } = MK;
 
   const sup = (window.WOOFKIT && window.WOOFKIT.support) || {};
   const supportUrl = safeUrl(sup.upi || sup.razorpay || sup.intl || '');
@@ -37,7 +37,7 @@
       const im = el.querySelector('img');
       im.src = it.s; im.alt = it.t; im.referrerPolicy = 'no-referrer';
       el.href = 'app.html?id=' + encodeURIComponent(it.id);
-      el.setAttribute('aria-label', String(it.t || 'Dog') + ' - open it');
+      el.setAttribute('aria-label', String(tidy(it.t, it.c || 'Dog')) + ' - open it');
     });
 
     const strip = $('#heroStrip');
@@ -51,7 +51,7 @@
     const fill = (el, n) => {
       const chosen = pick(items, n);
       el.querySelector('.strip-track').innerHTML = [...chosen, ...chosen]
-        .map((it) => `<span class="strip-cell"><a href="app.html?id=${encodeURIComponent(it.id)}" aria-label="${esc(it.t || 'Dog')} - open it">${tag(it)}</a></span>`).join('');
+        .map((it) => `<span class="strip-cell"><a href="app.html?id=${encodeURIComponent(it.id)}" aria-label="${esc(tidy(it.t, it.c || 'Dog'))} - open it">${tag(it)}</a></span>`).join('');
     };
     fill($('#stripA'), 14);
     fill($('#stripB'), 14);
