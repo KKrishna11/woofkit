@@ -25,6 +25,32 @@ const MOODS = {
   memes: ['dog meme', 'doge', 'dog meme face', 'dog meme funny', 'dog meme work', 'dog meme monday', 'dog meme love', 'dog meme sad', 'dog meme angry', 'dog meme happy', 'dog meme confused', 'dog meme sleepy', 'dog meme reaction', 'no thoughts dog', 'dog meme template', 'dog meme what', 'dog meme no', 'dog meme yes', 'dog meme help', 'dog meme tired', 'dog meme coffee', 'dog meme friday', 'dog meme weekend', 'dog meme gym', 'dog meme money', 'dog meme food', 'dog meme relatable', 'dog meme awkward', 'dog meme proud', 'dog meme bored'],
 };
 
+/* Breadth pass: GIPHY search pages do not paginate, so the only way past a few
+   thousand dogs is more distinct queries. Subject families people actually send,
+   the named meme dogs, and breed x mood crossings. */
+const BREEDS = ['husky', 'corgi', 'shiba inu', 'golden retriever', 'labrador', 'poodle', 'beagle', 'bulldog', 'pug', 'dachshund', 'german shepherd', 'chihuahua', 'pomeranian', 'rottweiler', 'doberman', 'great dane', 'saint bernard', 'samoyed', 'akita', 'malamute', 'boxer', 'border collie', 'dalmatian', 'greyhound', 'schnauzer', 'maltese', 'bichon frise', 'shih tzu', 'mastiff', 'french bulldog', 'cavalier', 'jack russell', 'pitbull', 'mixed breed dog'];
+
+const EXTRA = {
+  food: ['dog food', 'hungry dog', 'dog eating', 'dog treat', 'dog begging', 'dog snack', 'dog dinner', 'dog stealing food', 'dog breakfast', 'dog cake', 'puppy eating', 'dog water', 'dog bone', 'dog peanut butter', 'dog ice cream', 'dog waiting for food', 'dog drool food', 'dog kibble', 'dog chewing', 'dog lick lips'],
+  travel: ['dog travel', 'dog car ride', 'dog window car', 'dog beach', 'dog hiking', 'dog airplane', 'dog road trip', 'dog camping', 'dog suitcase', 'dog mountains', 'dog boat', 'dog snow', 'dog park', 'dog leash walk', 'puppy first walk', 'dog adventure', 'dog exploring', 'dog swimming', 'dog in a bag', 'dog vacation'],
+  money: ['dog money', 'rich dog', 'dog payday', 'broke dog', 'dog shopping', 'dog credit card', 'dog crypto', 'dog stonks', 'dog paycheck', 'dog expensive', 'dog bills', 'dog budget', 'dog cash', 'dog treat budget', 'dog shopping spree', 'dog black friday', 'dog sale', 'dog buy', 'dog wallet', 'dog tip'],
+  goals: ['dog gym', 'dog workout', 'strong dog', 'dog grind', 'dog hustle', 'dog boss', 'dog winner', 'dog success', 'dog motivated', 'dog discipline', 'dog morning routine', 'dog productivity', 'dog focused', 'dog champion', 'dog medal', 'dog trophy', 'dog training', 'dog learning', 'dog studying', 'dog determined'],
+  jokes: ['dog joke', 'dog lol', 'dog laugh', 'funny dog fail', 'dog trolling', 'dog prank', 'dog confused funny', 'dog awkward', 'dog caught', 'dog guilty', 'dog busted', 'dog stealing', 'dog sneeze', 'dog hiccup', 'dog howl', 'dog singing', 'dog talking', 'dog arguing', 'dog dramatic', 'dog side eye funny'],
+};
+
+for (const [mood, list] of Object.entries(EXTRA)) {
+  MOODS[mood] = MOODS[mood] || [];
+  for (const q of list) if (!MOODS[mood].includes(q)) MOODS[mood].push(q);
+}
+for (const breed of BREEDS) {
+  for (const mood of ['happy', 'funny', 'cute', 'angry', 'sleepy', 'hype', 'confused', 'reactions']) {
+    const q = mood === 'cute' ? breed + ' puppy' : mood + ' ' + breed;
+    if (!MOODS[mood].includes(q)) MOODS[mood].push(q);
+  }
+}
+const MEMES = ['doge', 'cheems', 'doge meme', 'such wow doge', 'bonk dog', 'this is fine dog', 'side eye dog', 'staring dog', 'walter dog', 'smudge the dog', 'nervous dog meme', 'monkey dog', 'chihuahua meme', 'corgi butt', 'shiba scream', 'husky talking', 'golden retriever energy', 'dog meme staring', 'suspicious dog', 'dog with a job', 'dog wearing tie', 'dog in office', 'dog coffee run', 'dog monday morning', 'dog friday', 'dog weekend', 'dog monday meme', 'dog sleeping meme', 'dog happy meme', 'dog crying meme'];
+for (const q of MEMES) if (!MOODS.memes.includes(q)) MOODS.memes.push(q);
+
 const clean = (t) => String(t || '')
   .replace(/^GIPHY Logo$/i, '')
   .replace(/\s*-\s*Find\s*&\s*Share on GIPHY\s*$/i, '')
@@ -56,17 +82,22 @@ async function get(url, tries = 3) {
   return null;
 }
 
+const LIMIT = (() => { const i = process.argv.indexOf('--limit'); return i > -1 ? parseInt(process.argv[i + 1], 10) : Infinity; })();
+let started = 0;
 const items = new Map();
 try { for (const it of JSON.parse(fs.readFileSync('data/raw.json', 'utf8'))) items.set(it.id, it); } catch {}
 const done = new Set();
 try { for (const q of JSON.parse(fs.readFileSync('data/queries-done.json', 'utf8'))) done.add(q); } catch {}
 
 const report = {};
+outer:
 for (const [mood, queries] of Object.entries(MOODS)) {
   let added = 0, scanned = 0, notDog = 0;
   for (const q of queries) {
     const key = mood + '|' + q;
     if (done.has(key)) continue;
+    if (started >= LIMIT) { console.log('limit reached'); break outer; }
+    started++;
     const slug = q.trim().toLowerCase().replace(/\s+/g, '-');
     const res = await get('https://giphy.com/search/' + encodeURIComponent(slug));
     if (!res) { console.log('  ! fetch failed: ' + q); continue; }
