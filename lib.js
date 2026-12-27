@@ -11,6 +11,38 @@ const MK = (() => {
     try { const x = new URL(String(u), location.href); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; }
   };
 
+
+  /* GIPHY titles are machine text: entity-encoded, prefixed with "Video gif.", and
+     long descriptions. Turn one into something a person would read. The raw title is
+     never thrown away - the sheet shows it in the credit line. */
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '\u2026', mdash: '\u2014', ndash: '\u2013', lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201c', rdquo: '\u201d' };
+  const decodeEnt = (s) => s
+    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d))
+    .replace(/&([a-z]+);/gi, (m, n) => (ENT[n.toLowerCase()] !== undefined ? ENT[n.toLowerCase()] : m));
+  const tidyTitle = (raw, fallback) => {
+    let s = decodeEnt(String(raw == null ? '' : raw));
+    s = s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^(?:[a-z0-9'’]+ )?gif\s*[.:\-\u2013]\s*/i, '');
+    s = s.replace(/^(video|animated|sticker)\s*[.:\-\u2013]\s*/i, '');
+    s = s.replace(/^gif by [^\-–|]*[\-–|]\s*/i, '');
+    s = s.replace(/\s*[-\u2013|]\s*find\s*&\s*share on giphy\.?$/i, '');
+    s = s.replace(/\s*[|]\s*giphy\.?$/i, '').replace(/\s*find\s*&\s*share on giphy\.?$/i, '');
+    s = s.replace(/\s*[-\u2013|]\s*giphy\.?$/i, '');
+    const first = s.match(/^(.{3,60}?[.!?])(\s|$)/);
+    if (first) s = first[1];
+    if (s.length > 60) {
+      const cut = s.slice(0, 60);
+      const sp = cut.lastIndexOf(' ');
+      s = (sp > 30 ? cut.slice(0, sp) : cut).replace(/[,;:\-\u2013\s]+$/, '') + '\u2026';
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+    s = s.replace(/\s+gif$/i, '').trim();
+    const flat = s.replace(/[^\p{L}\p{N}]+/gu, '').toLowerCase();
+    if (!flat || /^(gif|video|animated|sticker|image|dog|cat|dogs|cats)$/.test(flat)) return String(fallback || 'Sticker');
+    return s;
+  };
+
   async function meta() {
     if (!state.meta) state.meta = await fetch('meta.json', { cache: 'force-cache' }).then((r) => r.json());
     return state.meta;
@@ -102,7 +134,7 @@ const MK = (() => {
       throw new Error('no clipboard');
     } catch (e) {
       try {
-        saveBlob(await itemPng(it), `${slug(it.t) || 'dog'}-woofkit.png`);
+        saveBlob(await itemPng(it), `${slug(tidyTitle(it.t, it.c || 'dog')) || 'dog'}-woofkit.png`);
         toast('Saved. Long-press the image to copy.');
       } catch { toast('Could not fetch that image. Try another.'); }
     }
@@ -136,12 +168,12 @@ const MK = (() => {
   }
 
   async function shareItem(it) {
-    const name = `${slug(it.t) || 'dog'}-woofkit`;
+    const name = `${slug(tidyTitle(it.t, it.c || 'dog')) || 'dog'}-woofkit`;
     try {
       const blob = await itemPng(it);
       const file = new File([blob], name + '.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Woofkit', text: it.t });
+        await navigator.share({ files: [file], title: 'Woofkit', text: tidyTitle(it.t, it.c || '') });
         return;
       }
       throw new Error('no share');
@@ -293,5 +325,5 @@ const MK = (() => {
     return { blob: zipStore(files), count: files.length - 3, skipped };
   }
 
-  return { $, $$, esc, safeUrl, meta, loadPage, loadAll, src, still, picks, toast, copyItem, downloadItem, shareItem, saveBlob, saveBlobChecked, zipStore, buildPack, slug, toPngBlob, state, PER_PACK, MAX_STATIC };
+  return { $, $$, esc, safeUrl, tidy: tidyTitle, dec: decodeEnt, meta, loadPage, loadAll, src, still, picks, toast, copyItem, downloadItem, shareItem, saveBlob, saveBlobChecked, zipStore, buildPack, slug, toPngBlob, state, PER_PACK, MAX_STATIC };
 })();
