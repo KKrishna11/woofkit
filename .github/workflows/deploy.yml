@@ -1,0 +1,45 @@
+name: Deploy Woofkit
+
+# Publishes the repo as a Pages artifact, so a deploy is atomic: the live site
+# only changes once the whole bundle is uploaded. Every push to main publishes,
+# and the run can also be started by hand.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time. A second commit waits for the run in flight instead of
+# cancelling it, so two commits in a row cannot race and the newest one still
+# ends up live.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Inject the counts host into the CSP
+        run: node scripts/csp-host.mjs .
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
