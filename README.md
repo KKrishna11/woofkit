@@ -1,6 +1,6 @@
 # Woofkit
 
-Dog stickers and memes, collected by mood. 1,237 of them. Search, copy one, send it, or take a whole mood as a WhatsApp sticker pack.
+Dog stickers and memes, collected by mood. 1,204 of them. Search, copy one, send it, or take a whole mood as a WhatsApp sticker pack.
 
 Live: **https://kkrishna11.github.io/woofkit/**
 
@@ -16,9 +16,9 @@ A static index, not a media library. Nothing lives here but JSON and the site it
 
 ## The index
 
-Every item was checked on its own, not by query. `scripts/harvest-dogs.mjs` pulled ids from GIPHY's search pages for 118 dog queries and kept a result only when the search page's own title named a dog. `scripts/verify-dogs.mjs` then re-checked all 1,284 survivors one by one against the title GIPHY serves for that exact gif; 1,237 passed and 47 were dropped. No cat item is reused here.
+Every item was checked on its own, not by query, and then looked at. `scripts/harvest-dogs.mjs` pulled ids from GIPHY's search pages for 118 dog queries and kept a result only when the search page's own title named a dog. `scripts/verify-dogs.mjs` re-checked all 1,284 survivors one by one against the title GIPHY serves for that exact gif: 1,237 passed, 47 dropped. Two more filters ran after that. Thirteen whose title named a cat as well as a dog were dropped as ambiguous, and every mood grid was rendered as a numbered contact sheet and looked at tile by tile, which removed 22 more: cats the title had mislabelled as dogs, frames with no animal in them, blank thumbnails and non-animal graphics. `data/drops.json` in the build folder records each one with its mood, cell number, id, title and reason. No cat item is reused here.
 
-Per mood: Happy 116, Funny 153, Love 93, Sad 89, Angry 81, Sleepy 93, Confused 97, Hype 79, Reactions 104, Cute 147, Meme dogs 185. That is thinner than the cat site on purpose: this is one honest harvest pass, not a padded index, and it can be widened by adding queries and running the same two scripts again.
+Per mood: Happy 115, Funny 148, Love 89, Sad 87, Angry 80, Sleepy 90, Confused 96, Hype 77, Reactions 100, Cute 145, Meme dogs 177. That is thinner than the cat site on purpose: one honest harvest pass, not a padded index. It widens by adding queries and running the same scripts again.
 
 ## Files
 
