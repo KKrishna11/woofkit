@@ -29,6 +29,9 @@ const MK = (() => {
     s = s.replace(/\s*[-\u2013|]\s*find\s*&\s*share on giphy\.?$/i, '');
     s = s.replace(/\s*[|]\s*giphy\.?$/i, '').replace(/\s*find\s*&\s*share on giphy\.?$/i, '');
     s = s.replace(/\s*[-\u2013|]\s*giphy\.?$/i, '');
+    s = s.replace(/\s+for (ios|android)(\s*&\s*(ios|android))?.*$/i, '');
+    s = s.replace(/^\s*(sticker|gif|video)\s+by\s+.*$/i, '');
+    s = s.replace(/\s+(sticker|gif|video)\s+by\s+.*$/i, '');
     const first = s.match(/^(.{3,60}?[.!?])(\s|$)/);
     if (first) s = first[1];
     if (s.length > 60) {
